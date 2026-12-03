@@ -51,7 +51,7 @@ silhouette <- function(dmatrix,  # distance matrix
         A <- average.dist[i, cluster[i]] # a : inside
         #B <- min(average.dist[i,-c(cluster[i])])  # b
         # fix R 4.1
-        B <- min(average.dist[i,-which(cluster[i] %in% cluster.levels)])  # b
+        B <- min(average.dist[i, -as.integer(cluster[i])])  # b
         result[i] <- silhoutte.formula(A = A, B = B)
     }
 
