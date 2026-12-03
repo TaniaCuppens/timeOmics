@@ -30,7 +30,7 @@ unscale <- function(x){
     attrib <- attributes(x)
 
     if("scaled:scale" %in% names(attrib)){
-        x  <- x * attrib$`scaled:scale`
+        x <- sweep(x, 2, attrib$`scaled:scale`, "*")
         attr(x, "scaled:scale") <- NULL
     }
     if("scaled:center" %in% names(attrib)){
