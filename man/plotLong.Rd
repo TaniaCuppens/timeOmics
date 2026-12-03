@@ -21,7 +21,7 @@ plotLong(
 \arguments{
 \item{object}{a mixOmics result of class (s)pca, (s)pls, block.(s)pls.}
 
-\item{time}{(optional) a numeric vector, the same size as \code{ncol(X)}, to change the time scale.}
+\item{time}{(optional) a numeric vector, the same size as \code{nrow(X)}, to change the time scale.}
 
 \item{plot}{a logical, if TRUE then  a plot is produced. Otherwise, the data.frame on which the plot is based on is returned.}
 

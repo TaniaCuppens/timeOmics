@@ -3,7 +3,7 @@
 #' This function provides a expression profile representation over time and by cluster.
 #'
 #' @param object a mixOmics result of class (s)pca, (s)pls, block.(s)pls.
-#' @param time (optional) a numeric vector, the same size as \code{ncol(X)}, to change the time scale.
+#' @param time (optional) a numeric vector, the same size as \code{nrow(X)}, to change the time scale.
 #' @param plot a logical, if TRUE then  a plot is produced. Otherwise, the data.frame on which the plot is based on is returned.
 #' @param center a logical value indicating whether the variables should be shifted to be zero centered. 
 #' @param scale a logical value indicating whether the variables should be scaled to have unit variance before the analysis takes place. 
@@ -115,25 +115,25 @@ plotLong <- function(object, time = NULL, plot = TRUE, center = TRUE, scale = TR
     
     if(is(object, "pca") || is(object, "spca")){
         #-- check time
-        if(!is.null(time) && (!is_almostInteger_vector(time) || (length(time) != nrow(object$X)))){
+        if(!is.null(time) && (!is.numeric(time) || !all(is.finite(time)) || (length(time) != nrow(object$X)))){
             stop("'time' should be a numeric vector")
         }
         # scale/unscale if desired
         data <- unscale(object$X) %>%
             as.data.frame() %>%
             dplyr::select(intersect(cluster$molecule, colnames(.))) %>%
-            scale(scale, center)
+            scale(center = center, scale = scale)
         
         
     } else if(is(object, "mixo_pls") || is(object, "mixo_spls")){
         #-- check time
-        if(!is.null(time) && (!is_almostInteger_vector(time) || (length(time) != nrow(object$X)))){
+        if(!is.null(time) && (!is.numeric(time) || !all(is.finite(time)) || (length(time) != nrow(object$X)))){
             stop("'time' should be a numeric vector")
         }
         data.X <- unscale(object$X) %>%
-            scale(scale, center)
+            scale(center = center, scale = scale)
         data.Y <- unscale(object$Y) %>%
-            scale(scale, center)
+            scale(center = center, scale = scale)
         
         data <- cbind(data.X, data.Y) %>%
             as.data.frame() %>%
@@ -141,12 +141,12 @@ plotLong <- function(object, time = NULL, plot = TRUE, center = TRUE, scale = TR
         
     } else if(is(object, "block.pls") || is(object, "block.spls")){
         #-- check time
-        if(!is.null(time) &&(!is_almostInteger_vector(time) || (length(time) != nrow(object$X[[1]])))){
+        if(!is.null(time) &&(!is.numeric(time) || !all(is.finite(time)) || (length(time) != nrow(object$X[[1]])))){
             stop("'time' should be a numeric vector")
         }
         
         data <- lapply(object$X, function(i){unscale(i) %>%
-                scale(scale, center)}) %>% 
+                scale(center = center, scale = scale)}) %>% 
             do.call(what = "cbind")
 
         data <- as.data.frame(data) %>% 
