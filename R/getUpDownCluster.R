@@ -38,7 +38,7 @@ getUpDownCluster <- function(X, diff_threshold = 0){
         
         res <- getUpDown(X, diff_threshold = diff_threshold) %>% mutate(block = "X")
     }
-    else if(is.list(X) & length(X)>1){
+    else if(is.list(X)){
         
         # check X list
         X <- validate_list_matrix_X(X)
