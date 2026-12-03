@@ -112,11 +112,7 @@ proportionality <- function(X){
 #' @importFrom purrr set_names
 #' @importFrom magrittr %>%
 stat_median <- function(res.phs.X){
-    i = 1
-    res.pval <- matrix(ncol = 4, nrow = 4) %>%
-        as.data.frame() %>%
-        purrr::set_names("cluster", "median_inside", "median_outside", "Pvalue")
-    for(clu in unique(res.phs.X$cluster1)){
+    res.pval <- lapply(unique(res.phs.X$cluster1), function(clu){
         inside <- res.phs.X %>%
             filter(cluster1 == clu) %>% 
             dplyr::filter(cluster2==clu) %>% 
@@ -129,14 +125,13 @@ stat_median <- function(res.phs.X){
         #ttest.pval <- t.test(inside, outside)$p.value
         utest.pval <- stats::wilcox.test(inside, outside)$p.value
         
-        res.pval[i,] <- c(clu, round(median(inside), digits = 2),
-                          round(median(outside), digits = 2), utest.pval)
-        i = i+1
-    }
-    as.data.frame(res.pval) %>% 
-        dplyr::mutate("Adj.Pvalue" = stats::p.adjust(Pvalue, method = "fdr")) %>%
-        na.omit
-    return(res.pval)
+        data.frame(cluster = as.character(clu),
+                   median_inside = round(median(inside), digits = 2),
+                   median_outside = round(median(outside), digits = 2),
+                   Pvalue = utest.pval)
+    }) %>% do.call(what = "rbind")
+    res.pval %>%
+        dplyr::mutate("Adj.Pvalue" = stats::p.adjust(Pvalue, method = "fdr"))
 }
 
 #' @export
