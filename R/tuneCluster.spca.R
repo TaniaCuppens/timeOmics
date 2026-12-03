@@ -79,7 +79,7 @@ tuneCluster.spca <- function(X, ncomp = 2, test.keepX = rep(ncol(X), ncomp), ...
 
             #-- 2. run spca
             kX = tmp.keepX
-            spca.res <- mixOmics::spca(X = X, ncomp = ncomp, keepX = kX)
+            spca.res <- mixOmics::spca(X = X, ncomp = ncomp, keepX = kX, ...)
 
             #-- 3. extract clusters
             tmp.cluster <- getCluster(spca.res)
