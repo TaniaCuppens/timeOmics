@@ -214,6 +214,9 @@ getCluster.block.pls <- function(X,  user.block = NULL, user.cluster = NULL){
     block.info <- do.call("rbind", block.info) %>% as.data.frame() %>%
         mutate(block = factor(block, levels = names(X$loadings))) %>%
         mutate(molecule = as.character(molecule))
+    if(anyDuplicated(block.info$molecule)){
+        stop("feature names must be unique across blocks")
+    }
 
     loadings <- do.call("rbind", X$loadings)
     loadings.max <- getMaxContrib(loadings)
@@ -254,6 +257,10 @@ getCluster.block.spls <- function(X,  user.block = NULL, user.cluster = NULL){
     # sparse
     loadings <- do.call("rbind", X$loadings)
     X.selected.features.loadings <- loadings[rowSums(loadings) != 0,, drop=FALSE]
+    shared.names <- block.info$molecule[duplicated(block.info$molecule)]
+    if(any(rownames(X.selected.features.loadings) %in% shared.names)){
+        stop("selected feature names must be unique across blocks")
+    }
     loadings.max <- getMaxContrib(X.selected.features.loadings)
 
     loadings.max <- loadings.max %>%
