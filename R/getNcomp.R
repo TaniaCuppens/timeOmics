@@ -63,10 +63,10 @@ getNcomp <- function(object, max.ncomp = NULL, X, Y = NULL, indY = NULL, ...){
     #-- max.ncomp
     if(is_almostInteger(max.ncomp)){
         if (max.ncomp < 1)
-            stop("'max.ncomp' should be greater than 1")
+            stop("'max.ncomp' should be at least 1")
 
         if(is(object, "block.pls")){
-            if (max.ncomp > min(ncol(object$X[[1]]), nrow(object$X[[1]])))
+            if (max.ncomp > min(unlist(lapply(object$X, ncol)), nrow(object$X[[1]])))
                 stop("use smaller 'max.ncomp'")   
         } else {
             if (max.ncomp > min(ncol(object$X), nrow(object$X)))

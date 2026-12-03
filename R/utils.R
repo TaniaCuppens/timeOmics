@@ -1,5 +1,5 @@
 is_almostInteger <- function(X){
-    if(!is.numeric(X) & !is.vector(X)) return(FALSE)
+    if(!is.numeric(X) || !is.vector(X)) return(FALSE)
     if(length(X) != 1) return(FALSE)
     if(!is.finite(X)) return(FALSE)
     X.round <- round(X)
@@ -136,7 +136,7 @@ validate_test_list_keepX <- function(test.keepX, ncomp, X){
     if(is.null(test.keepX)){
         stop(paste0("'test.list.keepX' must be a list of numeric of size ", length(X), "."))
     }
-    if(is_almostInteger_list(test.keepX)){
+    if(!is.list(test.keepX) || !all(vapply(test.keepX, is_almostInteger_vector, logical(1)))){
         stop(paste0("'test.list.keepX' must be a list of numeric of size ", length(X), "."))
     }
     if(!(all(names(test.keepX) %in% names(X)) && all(names(X) %in% names(test.keepX)))){

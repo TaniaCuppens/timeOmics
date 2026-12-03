@@ -12,8 +12,8 @@ test_that("getNcomp failed on invalid input - object", {
 })
 
 test_that("getNcomp failed on invalid input - max.ncomp", {
-    expect_error(getNcomp(object=demo$pca, max.ncomp = 0), "'max.ncomp' should be greater than 1")
-    expect_error(getNcomp(object=demo$block.pls, max.ncomp = 0), "'max.ncomp' should be greater than 1")
+    expect_error(getNcomp(object=demo$pca, max.ncomp = 0), "'max.ncomp' should be at least 1")
+    expect_error(getNcomp(object=demo$block.pls, max.ncomp = 0), "'max.ncomp' should be at least 1")
     expect_error(getNcomp(object=demo$block.pls, max.ncomp = 11), "use smaller 'max.ncomp'")
     expect_error(getNcomp(object=demo$pca, max.ncomp = 11), "use smaller 'max.ncomp'")
 })
