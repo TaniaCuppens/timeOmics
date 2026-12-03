@@ -23,5 +23,5 @@ remove.low.cv <- function(X, cutoff = 0.5){
     # var.coef
     cv <- unlist(lapply(as.data.frame(X), 
                         function(x) abs(sd(x)/mean(x))))
-    return(X[,cv > cutoff])
+    return(X[, which(cv > cutoff), drop = FALSE])
 }
