@@ -82,10 +82,10 @@ apply_fc_threshold <- function(x, diff_threshold){
 
 # add getCluster for UpDown clusters
 #' @export
-getCluster.UpDown <- function(X, user.block = NULL, user.cluster = NULL, .by = NULL, .preserve = NULL, ...){
+getCluster.UpDown <- function(X, user.block = NULL, user.cluster = NULL){
     results <- X$cluster
     
-    results <- filter.cluster.df(.data = results, user.block = user.block, user.cluster = user.cluster)
+    results <- .filter_cluster_df(.data = results, user.block = user.block, user.cluster = user.cluster)
     class(results) <- c("cluster.df", "data.frame")
     return(results)
 }
