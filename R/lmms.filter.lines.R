@@ -76,7 +76,8 @@ lmms.filter.lines <- function(data,
     homoskedasticity = return_true_false(x = homoskedasticity, default = TRUE)
     
     #-- MSE.filter
-    MSE.filter = return_true_false(x = MSE.filter, default = TRUE)
+    MSE.filter = return_true_false(x = MSE.filter, default = TRUE) &&
+        any(slot(lmms.obj, "modelsUsed") != 0)
     
     #-- homoskedasticity.cutoff
     if(!purrr::is_scalar_vector(homoskedasticity.cutoff) || !is.finite(homoskedasticity.cutoff) || !is.numeric(homoskedasticity.cutoff)){
@@ -137,12 +138,17 @@ lmms.filter.lines <- function(data,
     # summary
     OK <- sum(c(homoskedasticity, MSE.filter)) # nb test to pass
     
-    to.keep <- tidyr::pivot_longer(data = result, names_to='test', 
-                                   values_to='res', -c(feature, modelsUsed)) %>%
-        dplyr::group_by(feature) %>% 
-        summarise(val = sum(res)) %>%
-        filter(val == OK) %>% # pass all tests
-        pull(feature)
+    if (OK == 0) {
+        # no test to pass: every feature is kept
+        to.keep <- result$feature
+    } else {
+        to.keep <- tidyr::pivot_longer(data = result, names_to='test', 
+                                       values_to='res', -c(feature, modelsUsed)) %>%
+            dplyr::group_by(feature) %>% 
+            summarise(val = sum(res)) %>%
+            filter(val == OK) %>% # pass all tests
+            pull(feature)
+    }
     
     
     res <- list()
