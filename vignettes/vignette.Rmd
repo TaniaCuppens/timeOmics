@@ -166,6 +166,11 @@ Once run, `lmms` summarizes each feature into a unique time profile.
 
 `lmms` requires a data.frame with features in columns and samples in rows.
 
+`lmmSpline()` expects at most one sample per individual (`sampleID`) and time point:
+average replicates beforehand, otherwise the profiles are fitted on
+counts of samples, without error.
+Time points must be non-negative: shift them beforehand if needed.
+
 For more information about `lmms` modelling parameters, please check `?lmms::lmmSpline`
 
 *** Package `lmms` was removed from the CRAN repository (Archived on 2020-09-11).
