@@ -52,9 +52,12 @@ lmms.filter.lines <- function(data,
     #-- lmms.obj
     if(!is(lmms.obj, "lmmspline")) stop("'lmms.obj' should be a 'lmms' object.")
     if(!(any(slot(lmms.obj, "modelsUsed") == 0))){
+        predSpline <- as.data.frame(t(slot(lmms.obj, "predSpline")))
         res <- list()
-        res[["to.keep"]] <- colnames(data)
-        res[["filtered"]] <- data
+        res[["filtering.summary"]] <- data.frame(feature = colnames(predSpline),
+                                                 modelsUsed = slot(lmms.obj, "modelsUsed"))
+        res[["to.keep"]] <- colnames(predSpline)
+        res[["filtered"]] <- predSpline
         return(res)
     }
     if(purrr::is_empty(slot(lmms.obj, "models"))){
