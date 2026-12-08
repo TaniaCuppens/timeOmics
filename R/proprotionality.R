@@ -88,6 +88,7 @@ proportionality <- function(X){
     data.propr.gather <- data.propr %>%
         tibble::rownames_to_column("feature1") %>%
         tidyr::pivot_longer(-feature1, names_to = "feature2", values_to = 'value') %>%
+        dplyr::filter(feature1 != feature2) %>%
         dplyr::filter(feature1 %in% cluster.info$molecule) %>%
         dplyr::left_join(cluster.info, by = c("feature1"="molecule")) %>%
         dplyr::rename("cluster1"="cluster") %>%
@@ -97,8 +98,7 @@ proportionality <- function(X){
         dplyr::mutate(insideout = ifelse(cluster1 == cluster2, "inside", "outside"))
         
     # compute stat (median, u-test pval, adj.pval)
-    res.stat <- stat_median(data.propr.gather) %>%
-        na.omit()
+    res.stat <- stat_median(data.propr.gather)
     
     res <- list()
     res[["propr.distance"]] <- data.propr
@@ -115,7 +115,7 @@ stat_median <- function(res.phs.X){
     res.pval <- lapply(unique(res.phs.X$cluster1), function(clu){
         inside <- res.phs.X %>%
             filter(cluster1 == clu) %>% 
-            dplyr::filter(cluster2==clu) %>% 
+            dplyr::filter(cluster2==clu, feature1 < feature2) %>% 
             dplyr::pull(value)
         outside <- res.phs.X %>% 
             filter(cluster1 == clu) %>% 
@@ -123,7 +123,8 @@ stat_median <- function(res.phs.X){
             dplyr::pull(value)
         
         #ttest.pval <- t.test(inside, outside)$p.value
-        utest.pval <- stats::wilcox.test(inside, outside)$p.value
+        utest.pval <- if(length(inside) == 0) NA_real_ else
+            stats::wilcox.test(inside, outside)$p.value
         
         data.frame(cluster = as.character(clu),
                    median_inside = round(median(inside), digits = 2),
